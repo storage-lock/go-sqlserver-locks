@@ -2,6 +2,7 @@ package sqlserver_locks
 
 import (
 	"context"
+	"fmt"
 	"database/sql"
 	sqlserver_storage "github.com/storage-lock/go-sqlserver-storage"
 	storage_lock "github.com/storage-lock/go-storage-lock"
@@ -31,6 +32,9 @@ func NewSqlServerLockBySqlDbWithOptions(ctx context.Context, db *sql.DB, options
 }
 
 func GetSqlServerLockFactoryBySqlDb(ctx context.Context, db *sql.DB) (*storage_lock_factory.StorageLockFactory[*sql.DB], error) {
+	if db == nil {
+		return nil, fmt.Errorf("db can not nil")
+	}
 	return sqlDbStorageLockFactoryBeanFactory.GetOrInit(ctx, db, func(ctx context.Context) (*storage_lock_factory.StorageLockFactory[*sql.DB], error) {
 		connectionManager := sqlserver_storage.NewSqlServerConnectionManagerFromSqlDb(db)
 		options := sqlserver_storage.NewSqlServerStorageOptions().SetConnectionManager(connectionManager)
